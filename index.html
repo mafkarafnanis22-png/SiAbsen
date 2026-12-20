@@ -17,7 +17,9 @@
             --mut: #5b6784;
             --acc: #f2b134;
             --ok: #0f8a5f;
-            --bad: #c23b2e
+            --bad: #c23b2e;
+            --sakit: #b7791f;
+            --izin: #2b6cb0;
         }
 
         * {
@@ -32,30 +34,36 @@
             margin: 0;
             background: var(--bg);
             color: var(--ink);
-            font-family: "Bricolage Grotesque", system-ui, sans-serif
+            font-family: "Bricolage Grotesque", system-ui, sans-serif;
         }
 
         header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
             background: var(--ink);
             color: #fff;
             display: flex;
             align-items: center;
-            gap: 24px;
-            padding: 0 24px;
+            gap: 16px;
+            padding: 0 20px;
             height: 64px;
-            flex-wrap: wrap
+            flex-wrap: nowrap;
+            box-shadow: 0 2px 14px #0f1b3d40;
         }
 
         .brand {
             font-weight: 800;
             font-size: 1.25rem;
-            margin-right: auto
+            margin-right: auto;
+            white-space: nowrap
         }
 
         nav {
             display: flex;
-            gap: 4px;
-            height: 100%
+            gap: 2px;
+            height: 100%;
+            flex-shrink: 0
         }
 
         nav button {
@@ -64,9 +72,10 @@
             color: #aab4d0;
             font: 600 1rem inherit;
             font-family: inherit;
-            padding: 0 18px;
+            padding: 0 16px;
             cursor: pointer;
-            border-bottom: 4px solid transparent
+            border-bottom: 4px solid transparent;
+            white-space: nowrap;
         }
 
         nav button[aria-selected=true] {
@@ -77,16 +86,17 @@
         #clock {
             text-align: right;
             font-variant-numeric: tabular-nums;
-            line-height: 1.15
+            line-height: 1.15;
+            flex-shrink: 0
         }
 
         #clock b {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             display: block
         }
 
         #clock span {
-            font-size: .8rem;
+            font-size: .75rem;
             color: #aab4d0
         }
 
@@ -98,7 +108,7 @@
 
         .grid {
             display: grid;
-            grid-template-columns: minmax(320px, 480px) 1fr;
+            grid-template-columns: minmax(280px, 480px) 1fr;
             gap: 24px
         }
 
@@ -133,10 +143,15 @@
             width: 80%;
             height: 45%;
             pointer-events: none;
-            background: linear-gradient(var(--acc), var(--acc)) 0 0/28px 4px no-repeat, linear-gradient(var(--acc), var(--acc)) 0 0/4px 28px no-repeat,
-                linear-gradient(var(--acc), var(--acc)) 100% 0/28px 4px no-repeat, linear-gradient(var(--acc), var(--acc)) 100% 0/4px 28px no-repeat,
-                linear-gradient(var(--acc), var(--acc)) 0 100%/28px 4px no-repeat, linear-gradient(var(--acc), var(--acc)) 0 100%/4px 28px no-repeat,
-                linear-gradient(var(--acc), var(--acc)) 100% 100%/28px 4px no-repeat, linear-gradient(var(--acc), var(--acc)) 100% 100%/4px 28px no-repeat
+            background:
+                linear-gradient(var(--acc), var(--acc)) 0 0/28px 4px no-repeat,
+                linear-gradient(var(--acc), var(--acc)) 0 0/4px 28px no-repeat,
+                linear-gradient(var(--acc), var(--acc)) 100% 0/28px 4px no-repeat,
+                linear-gradient(var(--acc), var(--acc)) 100% 0/4px 28px no-repeat,
+                linear-gradient(var(--acc), var(--acc)) 0 100%/28px 4px no-repeat,
+                linear-gradient(var(--acc), var(--acc)) 0 100%/4px 28px no-repeat,
+                linear-gradient(var(--acc), var(--acc)) 100% 100%/28px 4px no-repeat,
+                linear-gradient(var(--acc), var(--acc)) 100% 100%/4px 28px no-repeat;
         }
 
         #result {
@@ -245,6 +260,16 @@
             font-weight: 800
         }
 
+        .sakit-t {
+            color: var(--sakit);
+            font-weight: 800
+        }
+
+        .izin-t {
+            color: var(--izin);
+            font-weight: 800
+        }
+
         .empty {
             padding: 32px 18px;
             color: var(--mut)
@@ -259,7 +284,7 @@
             border: 1px solid var(--ink);
             background: #fff;
             color: var(--ink);
-            cursor: pointer
+            cursor: pointer;
         }
 
         button.p {
@@ -278,18 +303,26 @@
             margin-right: 4px
         }
 
+        button:disabled {
+            opacity: .6;
+            cursor: wait
+        }
+
         button:focus-visible,
-        input:focus-visible {
+        input:focus-visible,
+        select:focus-visible {
             outline: 3px solid var(--acc);
             outline-offset: 2px
         }
 
-        input {
+        input,
+        select {
             font: inherit;
             padding: 9px 12px;
             border: 1px solid var(--line);
             border-radius: 6px;
-            width: 100%
+            width: 100%;
+            background: #fff
         }
 
         .bar input {
@@ -350,12 +383,94 @@
             font-size: .9rem
         }
 
+        .flt {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .flt label {
+            margin: 0 0 4px
+        }
+
+        .flt input,
+        .flt select {
+            width: auto;
+            min-width: 140px
+        }
+
+        .flt .chk {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0 0 10px;
+            color: var(--ink)
+        }
+
+        .flt .chk input {
+            width: auto
+        }
+
+        .sum {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .sum>div {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px 14px;
+            min-width: 100px;
+            background: #fafbfd
+        }
+
+        .sum b {
+            display: block;
+            font-size: 1.4rem
+        }
+
+        .sum span {
+            font-size: .8rem;
+            color: var(--mut)
+        }
+
+        .note {
+            padding: 10px 18px;
+            color: var(--mut);
+            font-size: .9rem
+        }
+
+        .note.warn {
+            color: var(--bad)
+        }
+
+        .rtab td,
+        .rtab th {
+            padding: 10px 14px
+        }
+
+        .ln {
+            font-size: .85rem;
+            margin: 2px 0
+        }
+
+        #rekapPrint,
         #cards {
             display: none
         }
 
+        @page {
+            margin: 12mm
+        }
+
         @media print {
-            body>*:not(#cards) {
+            body>*:not(#cards):not(#rekapPrint) {
                 display: none !important
             }
 
@@ -382,24 +497,122 @@
             .kartu span {
                 font-size: 10pt
             }
+
+            #rekapPrint {
+                display: block;
+                background: #fff;
+                color: #000
+            }
+
+            #rekapPrint h2 {
+                margin: 0 0 4px
+            }
+
+            #rekapPrint p {
+                margin: 2px 0;
+                font-size: 10pt
+            }
+
+            #rekapPrint table {
+                font-size: 9pt;
+                margin-top: 8px
+            }
+
+            #rekapPrint th,
+            #rekapPrint td {
+                border: 1px solid #777;
+                padding: 4px 6px
+            }
+
+            #rekapPrint thead {
+                display: table-header-group
+            }
+
+            #rekapPrint tr {
+                break-inside: avoid
+            }
+
+            #rekapPrint .ln {
+                font-size: 8.5pt
+            }
         }
 
-        @media(max-width:820px) {
+        @media (max-width: 820px) {
             .grid {
                 grid-template-columns: 1fr
             }
 
             header {
                 height: auto;
-                padding: 12px 16px
+                padding: 0;
+                flex-wrap: wrap;
+                gap: 0;
+                align-items: stretch
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                height: 52px;
+                padding: 0 14px;
+                margin-right: auto
+            }
+
+            #clock {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding-right: 8px
+            }
+
+            #clock b {
+                font-size: 1rem
+            }
+
+            #logout {
+                margin: 10px 12px 10px 0;
+                align-self: center
             }
 
             nav {
-                height: 44px
+                order: 5;
+                width: 100%;
+                height: 48px;
+                border-top: 1px solid rgba(255, 255, 255, .12);
+                background: #0c1735
+            }
+
+            nav button {
+                flex: 1;
+                padding: 0 8px;
+                font-size: .92rem;
+                border-bottom-width: 3px
+            }
+
+            main {
+                padding: 16px 12px
+            }
+
+            .bar input {
+                width: 100%
+            }
+
+            .flt input[type=date],
+            .flt select {
+                width: 100%;
+                min-width: 0
+            }
+
+            .flt>div {
+                flex: 1 1 140px
+            }
+
+            #result b {
+                font-size: 1.35rem
             }
         }
 
-        @media(prefers-reduced-motion:reduce) {
+        @media (prefers-reduced-motion: reduce) {
             #result.pop {
                 animation: none
             }
@@ -413,11 +626,11 @@
         <nav role="tablist">
             <button role="tab" id="tab-scan" aria-selected="true">Scan</button>
             <button role="tab" id="tab-siswa" aria-selected="false">Data siswa</button>
+            <button role="tab" id="tab-rekap" aria-selected="false">Rekap</button>
         </nav>
         <div id="clock"><b>--:--:--</b><span></span></div>
         <button class="b" id="logout" hidden>Keluar</button>
     </header>
-
     <main>
         <section id="v-scan" class="grid">
             <div class="card">
@@ -432,8 +645,9 @@
             </div>
             <div class="card">
                 <div class="bar">
-                    <h2>Absensi hari ini</h2><span class="chip" id="count">0 hadir</span><button class="b d sm"
-                        id="reset">Bersihkan data</button>
+                    <h2>Hasil scan</h2>
+                    <span class="chip" id="count">0 belum diunggah</span>
+                    <button class="b p sm" id="upload">Unggah data</button>
                 </div>
                 <table>
                     <thead>
@@ -445,16 +659,16 @@
                     </thead>
                     <tbody id="rows"></tbody>
                 </table>
-                <div id="empty" class="empty">Belum ada yang absen hari ini.</div>
+                <div id="empty" class="empty">Belum ada data. Hasil scan muncul di sini sampai diunggah.</div>
             </div>
         </section>
-
         <section id="v-siswa" hidden>
             <div class="card">
                 <div class="bar">
                     <h2>Data siswa</h2>
                     <input id="q" type="search" placeholder="Cari nama, kelas, atau ID" aria-label="Cari siswa">
                     <button class="b" id="printAll">Cetak semua kartu</button>
+                    <button class="b" id="izinBtn">Catat sakit/izin</button>
                     <button class="b p" id="add">Tambah siswa</button>
                 </div>
                 <div style="overflow-x:auto">
@@ -474,8 +688,42 @@
                 <div id="empty2" class="empty" hidden>Belum ada siswa. Klik "Tambah siswa" untuk mulai.</div>
             </div>
         </section>
+        <section id="v-rekap" hidden>
+            <div class="card">
+                <div class="bar">
+                    <h2>Rekap absensi</h2>
+                    <button class="b" id="rPrint">Cetak rekap</button>
+                </div>
+                <div class="flt">
+                    <div><label for="rDari">Dari tanggal</label><input id="rDari" type="date"></div>
+                    <div><label for="rSampai">Sampai tanggal</label><input id="rSampai" type="date"></div>
+                    <button class="b sm" id="rHari" type="button">Hari ini</button>
+                    <button class="b sm" id="rMinggu" type="button">Minggu ini</button>
+                    <button class="b sm" id="rBulan" type="button">Bulan ini</button>
+                    <label class="chk"><input type="checkbox" id="rSabtu"> Hitung hari Sabtu</label>
+                    <button class="b p" id="rGo" type="button">Tampilkan</button>
+                </div>
+                <div class="flt">
+                    <div><label for="rKelas">Kelas</label><select id="rKelas">
+                            <option value="">Semua kelas</option>
+                        </select></div>
+                    <div><label for="rTampil">Tampilkan</label>
+                        <select id="rTampil">
+                            <option value="semua">Semua siswa</option>
+                            <option value="alpa">Hanya yang tidak mengisi</option>
+                            <option value="sakit">Hanya yang sakit/izin</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="rErr" class="note warn" role="alert" hidden></div>
+                <div id="rNote" class="note warn" hidden></div>
+                <div id="rSum" class="sum"></div>
+                <div id="rInfo" class="note"></div>
+                <div style="overflow-x:auto" id="rTable"></div>
+                <div id="rEmpty" class="empty">Pilih rentang tanggal lalu klik Tampilkan.</div>
+            </div>
+        </section>
     </main>
-
     <dialog id="dForm">
         <form method="dialog" id="form">
             <h3 id="fTitle">Tambah siswa</h3>
@@ -486,7 +734,25 @@
                     id="fSave">Simpan</button></div>
         </form>
     </dialog>
-
+    <dialog id="dIzin">
+        <form method="dialog" id="fIzin">
+            <h3>Catat sakit / izin</h3>
+            <label for="iSiswa">Siswa</label><select id="iSiswa" required></select>
+            <label for="iStatus">Status</label>
+            <select id="iStatus">
+                <option value="Sakit">Sakit</option>
+                <option value="Izin">Izin</option>
+            </select>
+            <label for="iDari">Dari tanggal</label><input id="iDari" type="date" required>
+            <label for="iSampai">Sampai tanggal</label><input id="iSampai" type="date" required>
+            <label for="iKet">Keterangan (opsional, hanya terlihat admin)</label><input id="iKet" maxlength="100">
+            <p class="hint" style="margin-top:10px">Maksimal 14 hari sekali catat. Hari yang sudah punya catatan
+                dilewati.</p>
+            <div id="iErr" role="alert" style="color:var(--bad);min-height:1.3em;margin-top:8px"></div>
+            <div class="act" style="margin-top:8px"><button type="button" class="b" id="iCancel">Batal</button><button
+                    class="b p" id="iSave">Simpan</button></div>
+        </form>
+    </dialog>
     <dialog id="dLogin">
         <form method="dialog" id="fLogin">
             <h3>Masuk admin</h3>
@@ -499,25 +765,28 @@
                     class="b p" id="lSave">Masuk</button></div>
         </form>
     </dialog>
-
     <dialog id="dBc">
         <div class="bc">
             <h3 id="bNama"></h3>
             <div id="bKelas" style="color:var(--mut)"></div>
             <div id="bSvg" style="margin:16px 0"></div>
-            <div class="act" style="justify-content:center"><button class="b" id="bDl">Unduh PNG</button><button
-                    class="b" id="bPrint">Cetak kartu</button><button class="b p" id="bClose">Tutup</button></div>
+            <div class="act" style="justify-content:center">
+                <button class="b" id="bDl">Unduh PNG</button>
+                <button class="b" id="bPrint">Cetak kartu</button>
+                <button class="b p" id="bClose">Tutup</button>
+            </div>
         </div>
     </dialog>
     <div id="cards"></div>
+    <div id="rekapPrint"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
     <script>
-        // ====== ISI DENGAN URL WEB APP (berakhiran /exec) ======
         const API = 'https://script.google.com/macros/s/AKfycbxMliL58G-vGTv9SCSRQMpGpBkSPftYhOkSxyXyvMXt6LwpioEpty8xDXeCuRjOKhevRQ/exec';
         const COOLDOWN_MS = 4000;
-        // ========================================================
+        const BACA_ID = true;
+        const PELAFALAN = {};
 
         const $ = id => document.getElementById(id);
         const h = (t, a = {}, ...k) => {
@@ -536,23 +805,22 @@
         function setAdmin(on, t) {
             ADMIN = on; $('logout').hidden = !on;
             if (on && t) { TOKEN = t; sessionStorage.setItem('tok', t); }
-            if (!on) { TOKEN = ''; sessionStorage.removeItem('tok'); SISWA = []; $('siswa').replaceChildren(); }
+            if (!on) { TOKEN = ''; sessionStorage.removeItem('tok'); SISWA = []; $('siswa').replaceChildren(); REKAP = null; renderRekap(); }
         }
-        // server menolak (sesi habis / bukan admin) -> minta login lagi
         function guard(r) {
             if (r.auth !== false) return true;
-            setAdmin(false); if ($('dForm').open) $('dForm').close();
+            setAdmin(false);
+            if ($('dForm').open) $('dForm').close();
+            if ($('dIzin').open) $('dIzin').close();
             tab('scan'); openLogin(); return false;
         }
 
-        // ---------- jam ----------
         setInterval(() => {
             const d = new Date();
             $('clock').firstChild.textContent = d.toLocaleTimeString('id-ID', { hour12: false });
             $('clock').lastChild.textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         }, 1000);
 
-        // ---------- suara ----------
         let ac;
         const beep = () => new Promise(res => {
             ac = ac || new (window.AudioContext || window.webkitAudioContext)();
@@ -560,42 +828,89 @@
             o.frequency.value = 1000; g.gain.value = .25; o.connect(g); g.connect(ac.destination);
             o.start(); o.stop(ac.currentTime + .18); o.onended = res;
         });
-        const speak = t => new Promise(res => {
-            const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; u.onend = u.onerror = res;
-            speechSynthesis.cancel(); speechSynthesis.speak(u);
-        });
-        const announce = async t => { await speak(t); await beep(); };
-        $('enable').onclick = async () => { await announce('suara aktif'); $('enable').remove(); };
 
-        // ---------- tab ----------
+        let VOICE = null, UTT = null;
+        function pickVoice() {
+            const vs = speechSynthesis.getVoices();
+            VOICE = vs.find(v => /^id[-_]ID$/i.test(v.lang)) || vs.find(v => /^id/i.test(v.lang)) || null;
+        }
+        pickVoice();
+        speechSynthesis.onvoiceschanged = pickVoice;
+
+        function namaUcap(n) {
+            const s = String(n || '')
+                .replace(/^m\.?\s+/i, 'Muhammad ')
+                .replace(/\b(muh|moh|mohd|mhd)\.?(?=\s|$)/gi, 'Muhammad')
+                .replace(/[''`]/g, '')
+                .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+                .replace(/\s+/g, ' ').trim().toLowerCase();
+            return s.split(' ').map(w => PELAFALAN[w] || w).join(' ');
+        }
+        const ANGKA = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
+        function idUcap(id) {
+            const t = String(id || '').split('').map(c =>
+                /\d/.test(c) ? ANGKA[+c] : /[A-Za-z]/.test(c) ? c.toLowerCase() : c === '-' ? 'strip' : c === '_' ? 'garis bawah' : ''
+            ).filter(Boolean);
+            const g = [];
+            for (let i = 0; i < t.length; i += 4) g.push(t.slice(i, i + 4).join(' '));
+            return g.join(', ');
+        }
+        const speak = t => new Promise(res => {
+            let tm, done = false;
+            const fin = () => { if (!done) { done = true; clearTimeout(tm); res(); } };
+            const u = new SpeechSynthesisUtterance(t);
+            u.lang = 'id-ID'; u.rate = .95;
+            if (VOICE) u.voice = VOICE;
+            u.onend = u.onerror = fin;
+            UTT = u;
+            tm = setTimeout(fin, 4000 + t.length * 120);
+            speechSynthesis.resume();
+            speechSynthesis.speak(u);
+        });
+        const announce = async parts => {
+            if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+            for (const p of [].concat(parts)) if (p) await speak(p);
+            await beep();
+        };
+        $('enable').onclick = async () => {
+            pickVoice();
+            await announce('suara aktif');
+            if (!VOICE) show('', 'Suara aktif', 'Suara Bahasa Indonesia belum terpasang di perangkat ini, pelafalan nama bisa kurang tepat.');
+            $('enable').remove();
+        };
+
         function tab(n) {
-            if (n === 'siswa' && !ADMIN) return openLogin();
-            ['scan', 'siswa'].forEach(k => { $('tab-' + k).setAttribute('aria-selected', k === n); $('v-' + k).hidden = k !== n; });
-            if (n === 'scan') { camStart(); loadRows(); } else { camStop(); loadSiswa(); }
+            if (n !== 'scan' && !ADMIN) return openLogin(() => tab(n));
+            ['scan', 'siswa', 'rekap'].forEach(k => { $('tab-' + k).setAttribute('aria-selected', k === n); $('v-' + k).hidden = k !== n; });
+            if (n === 'scan') { camStart(); renderRows(); }
+            else { camStop(); if (n === 'siswa') loadSiswa(); else initRekap(); }
         }
         $('tab-scan').onclick = () => tab('scan');
         $('tab-siswa').onclick = () => tab('siswa');
+        $('tab-rekap').onclick = () => tab('rekap');
 
-        // ---------- absensi hari ini ----------
+        let QUEUE = [];
+        try { QUEUE = JSON.parse(localStorage.getItem('antrean') || '[]'); } catch (e) { QUEUE = []; }
+        function saveQ() {
+            try { localStorage.setItem('antrean', JSON.stringify(QUEUE)); } catch (e) { }
+            $('upload').textContent = 'Unggah data' + (QUEUE.length ? ' (' + QUEUE.length + ')' : '');
+        }
+
         let SISWA = [];
         function show(cls, title, sub) {
             const r = $('result'); r.className = cls; r.replaceChildren(h('b', {}, title), h('span', {}, sub || ''));
             void r.offsetWidth; r.classList.add('pop');
         }
-        async function loadRows() {
-            try {
-                const d = await (await fetch(API)).json(), rows = d.rows;
-                $('empty').hidden = rows.length > 0;
-                $('rows').replaceChildren(...rows.map(x => h('tr', {},
-                    h('td', {}, x.nama),
-                    h('td', { class: x.status === 'Hadir' ? 'ok-t' : 'bad-t' }, x.status),
-                    h('td', { class: 't' }, x.waktu))));
-                $('count').textContent = rows.filter(x => x.status === 'Hadir').length + ' hadir' + (d.total ? ' dari ' + d.total : '');
-            } catch (e) { }
+        function renderRows() {
+            const rows = QUEUE.slice().reverse();
+            $('empty').hidden = rows.length > 0;
+            $('rows').replaceChildren(...rows.map(x => h('tr', {},
+                h('td', {}, x.nama),
+                h('td', { class: 'ok-t' }, 'Hadir'),
+                h('td', { class: 't' }, x.waktu))));
+            $('count').textContent = rows.length + ' belum diunggah';
         }
-        setInterval(() => { if (!$('v-scan').hidden) loadRows(); }, 15000);
 
-        // ---------- scan ----------
         let busy = false, last = '', lastAt = 0;
         async function onScan(code) {
             const now = Date.now();
@@ -603,12 +918,21 @@
             busy = true; last = code; lastAt = now;
             try {
                 const r = await post({ action: 'scan', id: code });
-                if (r.ok) { show('ok', r.nama, 'Hadir • ' + r.waktu); await announce(r.nama + ' berhasil absen'); }
-                else { show('bad', r.nama || 'Gagal', r.alasan || 'Barcode tidak terdaftar'); await announce('gagal absen'); }
+                if (r.ok && !r.tanggal) {
+                    show('bad', 'Server versi lama', 'Deploy ulang Apps Script sebagai New version.'); await announce('gagal absen');
+                } else if (r.ok && QUEUE.some(x => x.tanggal === r.tanggal && x.id === r.id)) {
+                    show('bad', r.nama, 'Sudah absen hari ini'); await announce('gagal absen');
+                } else if (r.ok) {
+                    QUEUE.push({ id: r.id, nama: r.nama, tanggal: r.tanggal, waktu: r.waktu }); saveQ(); renderRows();
+                    show('ok', r.nama, 'Hadir • ' + r.waktu);
+                    await announce([namaUcap(r.nama) + ', berhasil absen.', BACA_ID ? 'ID, ' + idUcap(r.id) : '']);
+                } else {
+                    show('bad', r.nama || 'Gagal', r.alasan || 'Barcode tidak terdaftar'); await announce('gagal absen');
+                }
             } catch (e) {
                 show('bad', 'Gagal terhubung', 'Periksa internet atau URL Apps Script.'); await announce('gagal absen');
             }
-            loadRows(); busy = false;
+            renderRows(); busy = false;
         }
         const F = Html5QrcodeSupportedFormats;
         const scanner = new Html5Qrcode('reader', { formatsToSupport: [F.CODE_128, F.CODE_39, F.EAN_13, F.EAN_8, F.UPC_A, F.ITF, F.QR_CODE] });
@@ -623,7 +947,40 @@
         }
         async function camStop() { if (camOn) { await scanner.stop(); camOn = false; } }
 
-        // ---------- CRUD siswa ----------
+        const tunggu = ms => new Promise(r => setTimeout(r, ms));
+        async function uploadData() {
+            if (!ADMIN) return openLogin(uploadData);
+            if (!QUEUE.length) {
+                show('bad', 'Tidak ada data', 'Belum ada hasil scan yang perlu diunggah.');
+                return announce('tidak ada data untuk diunggah');
+            }
+            if (!confirm('Unggah ' + Math.min(QUEUE.length, 500) + ' data absensi?')) return;
+            while (busy) await tunggu(100);
+            busy = true; $('upload').disabled = true;
+            try {
+                const kirim = QUEUE.slice(0, 500);
+                const r = await post({ action: 'upload', items: kirim.map(({ id, tanggal, waktu }) => ({ id, tanggal, waktu })) });
+                if (!guard(r)) return;
+                if (r.masuk === undefined && r.ok !== false) {
+                    show('bad', 'Gagal mengunggah', 'Server Apps Script masih versi lama. Deploy ulang sebagai New version.');
+                    await announce('gagal unggah data'); return;
+                }
+                if (!r.ok) {
+                    show('bad', 'Gagal mengunggah', r.alasan || 'Terjadi kesalahan di server.');
+                    await announce('gagal unggah data'); return;
+                }
+                QUEUE = QUEUE.slice(kirim.length); saveQ(); renderRows(); last = '';
+                const lewat = r.lewat ? ', ' + r.lewat + ' dilewati (duplikat/tidak valid)' : '';
+                show(r.masuk ? 'ok' : '', r.masuk ? 'Berhasil diunggah' : 'Tidak ada data baru', r.masuk + ' data masuk' + lewat + '.');
+                await announce((r.masuk ? 'berhasil unggah ' + r.masuk + ' data' : 'tidak ada data baru yang masuk')
+                    + (r.lewat ? ', ' + r.lewat + ' data dilewati' : ''));
+            } catch (e) {
+                show('bad', 'Gagal terhubung', 'Data belum terunggah dan masih tersimpan di antrean. ' + e.message);
+                await announce('gagal unggah data');
+            } finally { busy = false; $('upload').disabled = false; }
+        }
+        $('upload').onclick = uploadData;
+
         async function loadSiswa() {
             try { const r = await post({ action: 'list' }); if (!guard(r)) return; SISWA = r.siswa; $('empty2').textContent = 'Belum ada siswa. Klik "Tambah siswa" untuk mulai.'; }
             catch (e) { $('empty2').textContent = 'Gagal memuat data siswa: ' + e.message; $('empty2').hidden = false; $('siswa').replaceChildren(); return; }
@@ -672,29 +1029,168 @@
             catch (e) { alert('Gagal terhubung ke Apps Script.\n\nDetail: ' + e.message); }
         }
 
-        // ---------- barcode & kartu ----------
+        const ymd = d => d.toLocaleDateString('sv-SE');
+        function openIzin() {
+            if (!SISWA.length) return alert('Belum ada siswa.');
+            $('iSiswa').replaceChildren(...SISWA.slice().sort((a, b) => a.nama.localeCompare(b.nama))
+                .map(s => h('option', { value: s.id }, s.nama + (s.kelas ? ' (' + s.kelas + ')' : ''))));
+            $('iStatus').value = 'Sakit';
+            $('iDari').value = ymd(new Date()); $('iSampai').value = ymd(new Date());
+            $('iKet').value = ''; $('iErr').textContent = '';
+            $('dIzin').showModal();
+        }
+        $('izinBtn').onclick = openIzin;
+        $('iCancel').onclick = () => $('dIzin').close();
+        $('iDari').onchange = () => { if (!$('iSampai').value || $('iSampai').value < $('iDari').value) $('iSampai').value = $('iDari').value; };
+        $('fIzin').onsubmit = async ev => {
+            ev.preventDefault(); $('iSave').disabled = true; $('iErr').textContent = '';
+            try {
+                const r = await post({
+                    action: 'izin', id: $('iSiswa').value, status: $('iStatus').value,
+                    dari: $('iDari').value, sampai: $('iSampai').value, ket: $('iKet').value.trim()
+                });
+                if (!guard(r)) return;
+                if (r.masuk === undefined && r.ok !== false) { $('iErr').textContent = 'Server Apps Script masih versi lama. Deploy ulang sebagai New version.'; return; }
+                if (!r.ok) { $('iErr').textContent = r.alasan || 'Gagal menyimpan'; return; }
+                $('dIzin').close();
+                alert(r.masuk + ' hari tercatat' + (r.lewat ? ', ' + r.lewat + ' hari dilewati karena sudah ada catatan' : '') + '.');
+            } catch (e) { $('iErr').textContent = 'Gagal terhubung: ' + e.message; }
+            finally { $('iSave').disabled = false; }
+        };
 
-        // Membuat barcode SVG menggunakan library JsBarcode
+        let REKAP = null;
+        const tglId = s => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        const tglFull = s => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+        function setPreset(p) {
+            const d = new Date(), s = new Date();
+            if (p === 'minggu') s.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+            else if (p === 'bulan') s.setDate(1);
+            $('rDari').value = ymd(s); $('rSampai').value = ymd(d);
+        }
+        function initRekap() {
+            if (!$('rDari').value) setPreset('bulan');
+            loadRekap();
+        }
+        function rekapNote() {
+            const el = $('rNote');
+            el.hidden = !QUEUE.length;
+            el.textContent = QUEUE.length ? 'Ada ' + QUEUE.length + ' data scan yang belum diunggah, jadi belum masuk rekap. Unggah dulu di tab Scan agar rekap akurat.' : '';
+        }
+        async function loadRekap() {
+            if (!$('rDari').value || !$('rSampai').value) return alert('Isi rentang tanggal dulu.');
+            $('rGo').disabled = true;
+            $('rErr').hidden = true;
+            $('rEmpty').hidden = true;
+            $('rSum').replaceChildren();
+            $('rTable').replaceChildren();
+            $('rInfo').hidden = false;
+            $('rInfo').textContent = 'Memuat rekap…';
+            rekapNote();
+            try {
+                const r = await post({ action: 'rekap', dari: $('rDari').value, sampai: $('rSampai').value, sabtu: $('rSabtu').checked });
+                if (!guard(r)) return;
+                if (!r.ok) {
+                    $('rErr').textContent = r.alasan || 'Gagal memuat rekap';
+                    $('rErr').hidden = false;
+                    $('rInfo').hidden = true;
+                    $('rEmpty').textContent = 'Pilih rentang tanggal lalu klik Tampilkan.';
+                    $('rEmpty').hidden = false;
+                    return;
+                }
+                if (!Array.isArray(r.siswa) || !Array.isArray(r.hari)) {
+                    $('rErr').textContent = 'Server Apps Script masih versi lama. Deploy ulang sebagai New version.';
+                    $('rErr').hidden = false;
+                    $('rInfo').hidden = true;
+                    return;
+                }
+                const prevKelas = $('rKelas').value;
+                REKAP = r;
+                const ks = [...new Set(r.siswa.map(s => s.kelas).filter(Boolean))].sort();
+                $('rKelas').replaceChildren(h('option', { value: '' }, 'Semua kelas'), ...ks.map(k => h('option', { value: k }, k)));
+                if (prevKelas && ks.includes(prevKelas)) $('rKelas').value = prevKelas;
+                renderRekap();
+            } catch (e) {
+                $('rErr').textContent = 'Gagal terhubung: ' + e.message;
+                $('rErr').hidden = false;
+                $('rInfo').hidden = true;
+                $('rEmpty').hidden = false;
+            } finally { $('rGo').disabled = false; }
+        }
+        function rekapRows() {
+            if (!REKAP) return [];
+            const k = $('rKelas').value, m = $('rTampil').value;
+            return REKAP.siswa
+                .filter(s => (!k || s.kelas === k) && (m === 'semua' || (m === 'alpa' && s.alpa > 0) || (m === 'sakit' && s.sakit + s.izin > 0)))
+                .sort((a, b) => (a.kelas || '').localeCompare(b.kelas || '') || a.nama.localeCompare(b.nama));
+        }
+        function ketLines(s) {
+            const out = [];
+            if (s.alpaTgl.length) out.push(h('div', { class: 'ln bad-t' }, 'Tidak mengisi: ' + s.alpaTgl.map(tglId).join(', ')));
+            s.detail.forEach(d => out.push(h('div', { class: 'ln' }, d[1] + ' ' + tglId(d[0]) + (d[2] ? ' (' + d[2] + ')' : ''))));
+            return out;
+        }
+        function buildRekapTable(rows) {
+            const hd = REKAP.hari.length;
+            const kolom = ['No', 'Nama', 'Kelas', 'Hadir', 'Sakit', 'Izin', 'Tidak mengisi', '% hadir', 'Keterangan'];
+            return h('table', { class: 'rtab' },
+                h('thead', {}, h('tr', {}, ...kolom.map(k => h('th', {}, k)))),
+                h('tbody', {}, ...rows.map((s, i) => h('tr', {},
+                    h('td', {}, String(i + 1)), h('td', {}, s.nama), h('td', {}, s.kelas),
+                    h('td', {}, String(s.hadir)), h('td', {}, String(s.sakit)), h('td', {}, String(s.izin)),
+                    h('td', { class: s.alpa ? 'bad-t' : '' }, String(s.alpa)),
+                    h('td', {}, hd ? Math.round(s.hadir / hd * 100) + '%' : '-'),
+                    h('td', {}, ...ketLines(s))))));
+        }
+        function renderRekap() {
+            $('rSum').replaceChildren(); $('rTable').replaceChildren(); $('rInfo').textContent = '';
+            if (!REKAP) { $('rEmpty').textContent = 'Pilih rentang tanggal lalu klik Tampilkan.'; $('rEmpty').hidden = false; return; }
+            const rows = rekapRows();
+            const sum = k => rows.reduce((a, s) => a + s[k], 0);
+            const box = (n, l, c) => h('div', {}, h('b', { class: c || '' }, String(n)), h('span', {}, l));
+            $('rSum').replaceChildren(box(REKAP.hari.length, 'hari efektif'), box(sum('hadir'), 'hadir', 'ok-t'),
+                box(sum('sakit'), 'sakit', 'sakit-t'), box(sum('izin'), 'izin', 'izin-t'), box(sum('alpa'), 'tidak mengisi', 'bad-t'));
+            let info = REKAP.hari.length ? '' : 'Belum ada hari efektif pada rentang ini (tidak ada siswa yang hadir). ';
+            if (REKAP.libur.length) info += 'Hari tanpa data (dianggap libur): ' + REKAP.libur.map(tglId).join(', ') + '.';
+            $('rInfo').textContent = info;
+            $('rInfo').hidden = !info;
+            $('rEmpty').textContent = 'Tidak ada siswa yang cocok dengan filter ini.';
+            $('rEmpty').hidden = rows.length > 0;
+            if (rows.length) $('rTable').replaceChildren(buildRekapTable(rows));
+        }
+        function printRekap() {
+            if (!REKAP) return alert('Tampilkan rekap dulu.');
+            const rows = rekapRows();
+            if (!rows.length) return alert('Tidak ada data untuk dicetak.');
+            const sum = k => rows.reduce((a, s) => a + s[k], 0);
+            const filter = ($('rKelas').value ? 'Kelas ' + $('rKelas').value : 'Semua kelas') + ' • ' + $('rTampil').selectedOptions[0].textContent;
+            $('cards').replaceChildren();
+            $('rekapPrint').replaceChildren(
+                h('h2', {}, 'Rekap Absensi Siswa'),
+                h('p', {}, 'Periode: ' + tglFull(REKAP.dari) + ' s/d ' + tglFull(REKAP.sampai) + ' • ' + filter),
+                h('p', {}, 'Hari efektif: ' + REKAP.hari.length + ' • Hadir: ' + sum('hadir') + ' • Sakit: ' + sum('sakit') + ' • Izin: ' + sum('izin') + ' • Tidak mengisi: ' + sum('alpa')),
+                REKAP.libur.length ? h('p', {}, 'Hari tanpa data (dianggap libur): ' + REKAP.libur.map(tglId).join(', ')) : null,
+                buildRekapTable(rows),
+                h('p', { style: 'margin-top:8px' }, 'Dicetak: ' + new Date().toLocaleString('id-ID')));
+            setTimeout(() => window.print(), 100);
+        }
+        window.onafterprint = () => $('rekapPrint').replaceChildren();
+        $('rGo').onclick = loadRekap;
+        $('rHari').onclick = () => { setPreset('hari'); loadRekap(); };
+        $('rMinggu').onclick = () => { setPreset('minggu'); loadRekap(); };
+        $('rBulan').onclick = () => { setPreset('bulan'); loadRekap(); };
+        $('rKelas').onchange = renderRekap;
+        $('rTampil').onchange = renderRekap;
+        $('rPrint').onclick = printRekap;
+
         function bcSvg(value, options = {}) {
-            const svg = document.createElementNS(
-                'http://www.w3.org/2000/svg',
-                'svg'
-            );
-
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             JsBarcode(svg, String(value), {
-                format: 'CODE128',
-                height: 60,
-                width: 2,
-                displayValue: true,
-                margin: 8,
-                lineColor: '#000000',
-                background: '#ffffff',
-                ...options
+                format: 'CODE128', height: 60, width: 2, displayValue: true, margin: 8,
+                lineColor: '#000000', background: '#ffffff', ...options
             });
-
             return svg;
         }
-
         let cur = null;
         function showCard(s) {
             cur = s; $('bNama').textContent = s.nama; $('bKelas').textContent = s.kelas;
@@ -707,28 +1203,13 @@
             h('a', { href: c.toDataURL('image/png'), download: 'barcode-' + cur.nama.replace(/\s+/g, '_') + '.png' }).click();
         };
         function printCards(list) {
+            $('rekapPrint').replaceChildren();
             $('cards').replaceChildren(...list.map(s => h('div', { class: 'kartu' },
                 h('b', {}, s.nama), h('span', {}, s.kelas), bcSvg(s.id, { height: 60, width: 2 }))));
             $('dBc').close(); setTimeout(() => window.print(), 100);
         }
         $('bPrint').onclick = () => printCards([cur]);
         $('printAll').onclick = () => SISWA.length ? printCards(SISWA) : alert('Belum ada siswa.');
-
-        // ---------- login admin ----------
-
-        // ---------- bersihkan data hari ini ----------
-        async function resetToday() {
-            if (!ADMIN) return openLogin(resetToday);
-            if (!confirm('Bersihkan semua data absensi hari ini? Tindakan ini tidak bisa dibatalkan.')) return;
-            try {
-                const r = await post({ action: 'reset' });
-                if (!guard(r)) return;
-                if (!r.ok) return alert(r.alasan || 'Gagal membersihkan data');
-                last = ''; await loadRows();
-                show('', 'Data dibersihkan', r.dihapus + ' catatan absensi hari ini dihapus.');
-            } catch (e) { alert('Gagal terhubung ke Apps Script.\n\nDetail: ' + e.message); }
-        }
-        $('reset').onclick = resetToday;
 
         let after = null;
         function openLogin(next) { after = typeof next === 'function' ? next : null; $('fLogin').reset(); $('lErr').textContent = ''; $('dLogin').showModal(); $('lUser').focus(); }
@@ -739,14 +1220,12 @@
                 const r = await post({ action: 'login', user: $('lUser').value.trim(), pass: $('lPass').value });
                 if (!r.ok) { $('lErr').textContent = r.alasan || 'Login gagal'; return; }
                 setAdmin(true, r.token); $('dLogin').close(); const f = after; after = null; f ? f() : tab('siswa');
-            } catch (e) {
-                $('lErr').textContent = 'Gagal terhubung: ' + e.message;
-            } finally { $('lSave').disabled = false; }
+            } catch (e) { $('lErr').textContent = 'Gagal terhubung: ' + e.message; }
+            finally { $('lSave').disabled = false; }
         };
         $('logout').onclick = async () => { try { await post({ action: 'logout' }); } catch (e) { } setAdmin(false); tab('scan'); };
 
-        // ---------- mulai ----------
-        setAdmin(ADMIN); loadRows(); camStart();
+        setAdmin(ADMIN); saveQ(); renderRows(); camStart();
     </script>
 </body>
 
