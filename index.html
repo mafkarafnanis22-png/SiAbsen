@@ -645,7 +645,9 @@
                 <div id="result" aria-live="polite"><b>Siap memindai</b><span>Arahkan barcode siswa ke kotak
                         kuning.</span></div>
                 <div class="bar" style="border:0;border-top:1px solid var(--line)"><button class="b"
-                        id="enable">Aktifkan suara</button></div>
+                        id="enable">Aktifkan suara</button>
+                    <button class="b" id="camBtn" hidden>Coba kamera lagi</button>
+                </div>
             </div>
             <div class="card">
                 <div class="bar">
@@ -788,7 +790,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
     <script>
         const API = 'https://script.google.com/macros/s/AKfycbxMliL58G-vGTv9SCSRQMpGpBkSPftYhOkSxyXyvMXt6LwpioEpty8xDXeCuRjOKhevRQ/exec';
-        const COOLDOWN_MS = 4000;
+        const COOLDOWN_MS = 6000; // dihitung sejak suara selesai
         const BACA_ID = true;
         const PELAFALAN = {};
 
@@ -871,10 +873,15 @@
             speechSynthesis.resume();
             speechSynthesis.speak(u);
         });
+        let annId = 0;
         const announce = async parts => {
-            if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-            for (const p of [].concat(parts)) if (p) await speak(p);
-            await beep();
+            const my = ++annId; // pengumuman baru membatalkan yang lama, jadi tidak tumpang tindih
+            speechSynthesis.cancel();
+            for (const p of [].concat(parts)) {
+                if (my !== annId) return;
+                if (p) await speak(p);
+            }
+            if (my === annId) await beep();
         };
         $('enable').onclick = async () => {
             pickVoice();
@@ -919,13 +926,18 @@
         async function onScan(code) {
             const now = Date.now();
             if (busy || (code === last && now - lastAt < COOLDOWN_MS)) return;
-            busy = true; last = code; lastAt = now;
+            busy = true; last = code;
             try {
+                const hari = ymd(new Date());
+                const dup = QUEUE.find(x => x.id === code && x.tanggal === hari);
+                if (dup) { // sudah absen: cukup bersuara satu kali
+                    show('bad', dup.nama, 'Sudah absen hari ini'); await announce('sudah absen'); return;
+                }
                 const r = await post({ action: 'scan', id: code });
                 if (r.ok && !r.tanggal) {
                     show('bad', 'Server versi lama', 'Deploy ulang Apps Script sebagai New version.'); await announce('gagal absen');
                 } else if (r.ok && QUEUE.some(x => x.tanggal === r.tanggal && x.id === r.id)) {
-                    show('bad', r.nama, 'Sudah absen hari ini'); await announce('gagal absen');
+                    show('bad', r.nama, 'Sudah absen hari ini'); await announce('sudah absen');
                 } else if (r.ok) {
                     QUEUE.push({ id: r.id, nama: r.nama, tanggal: r.tanggal, waktu: r.waktu }); saveQ(); renderRows();
                     show('ok', r.nama, 'Hadir • ' + r.waktu);
@@ -935,21 +947,55 @@
                 }
             } catch (e) {
                 show('bad', 'Gagal terhubung', 'Periksa internet atau URL Apps Script.'); await announce('gagal absen');
+            } finally {
+                renderRows(); busy = false;
+                lastAt = Date.now(); // cooldown mulai SETELAH suara selesai
             }
-            renderRows(); busy = false;
         }
+
         const F = Html5QrcodeSupportedFormats;
         const scanner = new Html5Qrcode('reader', { formatsToSupport: [F.CODE_128, F.CODE_39, F.EAN_13, F.EAN_8, F.UPC_A, F.ITF, F.QR_CODE] });
-        let camOn = false;
-        async function camStart() {
-            if (camOn) return;
-            try {
-                await scanner.start({ facingMode: 'environment' },
-                    { fps: 10, aspectRatio: 1.333, qrbox: (w, hh) => ({ width: Math.floor(w * .8), height: Math.floor(hh * .45) }) }, onScan);
-                camOn = true;
-            } catch (e) { show('bad', 'Kamera tidak bisa dibuka', 'Izinkan akses kamera dan buka lewat https atau localhost.'); }
+        let camOn = false, camBusy = false, camWant = false;
+        function camErr(e) {
+            const full = String((e && (e.message || e.name)) || e);
+            const t = String((e && e.name) || '') + ' ' + full;
+            let msg;
+            if (e && e.name === 'InsecureContext') msg = 'Halaman harus dibuka lewat https:// (atau localhost).';
+            else if (/NotAllowed|Permission|denied/i.test(t)) msg = 'Izin kamera ditolak. Ketuk ikon gembok di address bar, izinkan Kamera, lalu klik "Coba kamera lagi".';
+            else if (/NotFound|DevicesNotFound|no camera/i.test(t)) msg = 'Kamera tidak ditemukan di perangkat ini.';
+            else if (/NotReadable|TrackStart|Could not start/i.test(t)) msg = 'Kamera sedang dipakai aplikasi atau tab lain. Tutup lalu klik "Coba kamera lagi".';
+            else msg = 'Detail: ' + full.slice(0, 120) + '. Jika dibuka dari dalam aplikasi (WhatsApp/Instagram), buka lewat Chrome atau Safari.';
+            show('bad', 'Kamera tidak bisa dibuka', msg);
+            $('camBtn').hidden = false;
         }
-        async function camStop() { if (camOn) { await scanner.stop(); camOn = false; } }
+        async function camStart() {
+            camWant = true;
+            if (camOn || camBusy) return;
+            camBusy = true; $('camBtn').hidden = true;
+            try {
+                if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name: 'InsecureContext' };
+                const cfg = { fps: 10, aspectRatio: 1.333, qrbox: (w, hh) => ({ width: Math.floor(w * .8), height: Math.floor(hh * .45) }) };
+                try {
+                    await scanner.start({ facingMode: 'environment' }, cfg, onScan);
+                } catch (e1) {
+                    if (/NotAllowed|Permission|denied/i.test(String((e1 && (e1.name || e1.message)) || e1))) throw e1;
+                    const cams = await Html5Qrcode.getCameras(); // cadangan: kamera belakang / pertama
+                    if (!cams.length) throw e1;
+                    const back = cams.find(c => /back|rear|belakang|environment/i.test(c.label)) || cams[cams.length - 1];
+                    await scanner.start(back.id, cfg, onScan);
+                }
+                camOn = true;
+                if (!camWant) await camStop();
+            } catch (e) { camErr(e); }
+            finally { camBusy = false; }
+        }
+        async function camStop() {
+            camWant = false;
+            if (!camOn) return;
+            try { await scanner.stop(); } catch (e) { }
+            camOn = false;
+        }
+        $('camBtn').onclick = camStart;
 
         const tunggu = ms => new Promise(r => setTimeout(r, ms));
         async function uploadData() {
